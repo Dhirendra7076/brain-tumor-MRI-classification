@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual Environment
+.venv/
+venv/
+
+# Dataset
+data/
+*.zip
+*.rar
+
+# Kaggle cache
+.cache/
+kaggle/
+
+# Outputs
+outputs/checkpoints/
+outputs/logs/
+outputs/figures/
+
+# TensorBoard
+runs/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
