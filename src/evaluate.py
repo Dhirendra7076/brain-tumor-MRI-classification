@@ -1,6 +1,10 @@
 import torch
 from tqdm import tqdm
 
+from src.metrics import (
+    compute_metrics,
+)
+
 
 @torch.no_grad()
 def evaluate(
@@ -13,8 +17,9 @@ def evaluate(
     model.eval()
 
     running_loss = 0.0
-    correct = 0
-    total = 0
+
+    all_labels = []
+    all_preds = []
 
     for images, labels in tqdm(
         loader,
@@ -41,23 +46,27 @@ def evaluate(
             dim=1,
         )
 
-        correct += (
-            preds == labels
-        ).sum().item()
+        all_labels.extend(
+            labels.cpu().numpy()
+        )
 
-        total += labels.size(0)
+        all_preds.extend(
+            preds.cpu().numpy()
+        )
 
     epoch_loss = (
         running_loss
-        / total
+        / len(loader.dataset)
     )
 
-    epoch_acc = (
-        correct
-        / total
+    metrics = compute_metrics(
+        all_labels,
+        all_preds,
     )
 
     return (
         epoch_loss,
-        epoch_acc,
+        metrics,
+        all_labels,
+        all_preds,
     )

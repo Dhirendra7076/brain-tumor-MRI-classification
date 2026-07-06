@@ -3,9 +3,7 @@ import torch.nn as nn
 import torchvision.models as models
 
 from configs.experiment_config import (
-    EXPERIMENT_TYPE,
-    NUM_CLASSES_10,
-    NUM_CLASSES_30,
+    NUM_CLASSES,
 )
 
 
@@ -17,11 +15,7 @@ class EfficientNetBaseline(nn.Module):
     ):
         super().__init__()
 
-        if EXPERIMENT_TYPE == "30_class":
-            num_classes = NUM_CLASSES_30
-        else:
-            num_classes = NUM_CLASSES_10
-
+        num_classes = NUM_CLASSES
         # ====================================
         # Load EfficientNetB3
         # ====================================
