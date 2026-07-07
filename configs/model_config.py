@@ -14,7 +14,7 @@ BATCH_SIZE = 16
 
 NUM_WORKERS = 2
 
-NUM_EPOCHS = 3
+NUM_EPOCHS = 30
 
 # ==========================================================
 # Optimization

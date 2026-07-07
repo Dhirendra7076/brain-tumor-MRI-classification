@@ -24,6 +24,10 @@ class CheckpointManager:
 
         self.best_macro_f1 = -1.0
 
+    # =====================================================
+    # Save Best Model
+    # =====================================================
+
     def save_best(
         self,
         model,
@@ -33,9 +37,7 @@ class CheckpointManager:
         fold,
     ):
 
-        current_macro_f1 = (
-            metrics["macro_f1"]
-        )
+        current_macro_f1 = metrics["macro_f1"]
 
         if current_macro_f1 > self.best_macro_f1:
 
@@ -45,14 +47,15 @@ class CheckpointManager:
 
                 "epoch": epoch,
 
+                "best_macro_f1": current_macro_f1,
+
+                "metrics": metrics,
+
                 "model_state_dict":
                     model.state_dict(),
 
                 "optimizer_state_dict":
                     optimizer.state_dict(),
-
-                "metrics":
-                    metrics,
             }
 
             save_path = (
@@ -66,12 +69,48 @@ class CheckpointManager:
             )
 
             print(
-                f"\nBest model updated "
-                f"(Fold {fold}) "
-                f"Macro F1 = "
+                f"\n✅ Best Model Saved "
+                f"(Fold {fold})"
+            )
+
+            print(
+                f"Macro F1 : "
                 f"{current_macro_f1:.4f}"
             )
+
+    # =====================================================
+    # Reset Every Fold
+    # =====================================================
 
     def reset(self):
 
         self.best_macro_f1 = -1.0
+
+    # =====================================================
+    # Load Checkpoint
+    # =====================================================
+
+    @staticmethod
+    def load(
+        checkpoint_path,
+        model,
+        optimizer=None,
+        device="cpu",
+    ):
+
+        checkpoint = torch.load(
+            checkpoint_path,
+            map_location=device,
+        )
+
+        model.load_state_dict(
+            checkpoint["model_state_dict"]
+        )
+
+        if optimizer is not None:
+
+            optimizer.load_state_dict(
+                checkpoint["optimizer_state_dict"]
+            )
+
+        return checkpoint

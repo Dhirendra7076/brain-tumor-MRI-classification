@@ -1,4 +1,3 @@
-import torch
 import torch.nn as nn
 import torchvision.models as models
 
@@ -6,21 +5,19 @@ from configs.experiment_config import (
     NUM_CLASSES,
 )
 
+from configs.model_config import (
+    DROPOUT,
+    PRETRAINED,
+)
+
 
 class EfficientNetBaseline(nn.Module):
-    def __init__(
-        self,
-        dropout=0.3,
-        pretrained=True,
-    ):
+
+    def __init__(self):
+
         super().__init__()
 
-        num_classes = NUM_CLASSES
-        # ====================================
-        # Load EfficientNetB3
-        # ====================================
-
-        if pretrained:
+        if PRETRAINED:
             weights = (
                 models.EfficientNet_B3_Weights.DEFAULT
             )
@@ -33,32 +30,27 @@ class EfficientNetBaseline(nn.Module):
             )
         )
 
-        # ====================================
-        # Number of features
-        # ====================================
-
         in_features = (
             self.backbone.classifier[1]
             .in_features
         )
 
-        # ====================================
-        # Replace classifier
-        # ====================================
-
         self.backbone.classifier = nn.Sequential(
+
             nn.Dropout(
-                p=dropout
+                p=DROPOUT,
             ),
+
             nn.Linear(
                 in_features,
-                num_classes,
+                NUM_CLASSES,
             ),
+
         )
 
     def forward(
         self,
         x,
     ):
-        logits = self.backbone(x)
-        return logits
+
+        return self.backbone(x)

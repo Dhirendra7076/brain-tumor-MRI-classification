@@ -14,6 +14,11 @@ from configs.experiment_config import (
     RANDOM_SEED,
 )
 
+from configs.model_config import (
+    BATCH_SIZE,
+    NUM_WORKERS,
+)
+
 from src.dataset import (
     BrainTumorDataset,
 )
@@ -25,22 +30,28 @@ from src.preprocessing import (
 
 
 class BrainTumorDataModule:
+
     def __init__(
         self,
         dataset_path,
-        batch_size=32,
-        num_workers=0,
+        batch_size=BATCH_SIZE,
+        num_workers=NUM_WORKERS,
     ):
+
         self.dataset_path = dataset_path
+
         self.batch_size = batch_size
+
         self.num_workers = num_workers
 
         self.train_indices = None
+
         self.test_indices = None
 
     # =====================================================
-    # Create Stratified Train/Test Split
+    # Prepare Dataset
     # =====================================================
+
     def prepare_data(self):
 
         dataset = BrainTumorDataset(
@@ -48,7 +59,10 @@ class BrainTumorDataModule:
             transform=None,
         )
 
-        indices = list(range(len(dataset)))
+        indices = list(
+            range(len(dataset))
+        )
+
         labels = dataset.labels
 
         train_idx, test_idx = train_test_split(
@@ -59,13 +73,15 @@ class BrainTumorDataModule:
         )
 
         self.train_indices = train_idx
+
         self.test_indices = test_idx
 
         return dataset
 
     # =====================================================
-    # Generate 5-Fold Stratified CV Splits
+    # Stratified 5-Fold Cross Validation
     # =====================================================
+
     def get_cv_splits(
         self,
         dataset,
@@ -89,7 +105,8 @@ class BrainTumorDataModule:
             skf.split(
                 self.train_indices,
                 train_labels,
-            )
+            ),
+            start=1,
         ):
 
             train_indices = [
@@ -109,15 +126,15 @@ class BrainTumorDataModule:
             )
 
     # =====================================================
-    # Create DataLoaders
+    # Create Train & Validation DataLoaders
     # =====================================================
+
     def get_dataloaders(
         self,
         train_indices,
         val_indices,
     ):
 
-        # Separate datasets so transforms remain independent
         train_dataset = BrainTumorDataset(
             self.dataset_path,
             transform=get_train_transforms(),
@@ -144,6 +161,9 @@ class BrainTumorDataModule:
             shuffle=True,
             num_workers=self.num_workers,
             pin_memory=torch.cuda.is_available(),
+            persistent_workers=(
+                self.num_workers > 0
+            ),
         )
 
         val_loader = DataLoader(
@@ -152,6 +172,9 @@ class BrainTumorDataModule:
             shuffle=False,
             num_workers=self.num_workers,
             pin_memory=torch.cuda.is_available(),
+            persistent_workers=(
+                self.num_workers > 0
+            ),
         )
 
         return (
@@ -160,8 +183,9 @@ class BrainTumorDataModule:
         )
 
     # =====================================================
-    # Create Final Test Loader
+    # Final Test Loader
     # =====================================================
+
     def get_test_loader(self):
 
         test_dataset = BrainTumorDataset(
@@ -180,6 +204,9 @@ class BrainTumorDataModule:
             shuffle=False,
             num_workers=self.num_workers,
             pin_memory=torch.cuda.is_available(),
+            persistent_workers=(
+                self.num_workers > 0
+            ),
         )
 
         return test_loader
